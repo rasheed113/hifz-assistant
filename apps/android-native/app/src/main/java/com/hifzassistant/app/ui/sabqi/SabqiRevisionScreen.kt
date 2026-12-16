@@ -44,7 +44,9 @@ fun SabqiRevisionScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val processingSabaqIds by viewModel.processingSabaqIds.collectAsState()
-    val actionError by viewModel.actionError.collectAsState()\n    val historyState by viewModel.historyState.collectAsState()\n    var selectedPortion by rememberSaveable { mutableStateOf<Long?>(null) }
+    val actionError by viewModel.actionError.collectAsState()
+    val historyState by viewModel.historyState.collectAsState()
+    var selectedPortion by rememberSaveable { mutableStateOf<Long?>(null) }
     var surahSearch by rememberSaveable { mutableStateOf("") }
 
     BackHandler(onBack = onBack)
