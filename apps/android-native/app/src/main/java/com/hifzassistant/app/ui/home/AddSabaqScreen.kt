@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.hifzassistant.app.domain.model.Sabaq
 import com.hifzassistant.app.domain.model.SurahNames
 import java.time.Instant
 import java.time.LocalDate
@@ -48,16 +49,27 @@ import java.util.Locale
 @Composable
 fun AddSabaqScreen(
     onBack: () -> Unit,
+    existingSabaq: Sabaq? = null,
     viewModel: SabaqViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var surahQuery by rememberSaveable { mutableStateOf("") }
-    var selectedSurahNumber by rememberSaveable { mutableStateOf<Int?>(null) }
+    var surahQuery by rememberSaveable(existingSabaq?.id) {
+        mutableStateOf(existingSabaq?.let {
+            SurahNames.find(it.surahNumber)?.name.orEmpty()
+        }.orEmpty())
+    }
+    var selectedSurahNumber by rememberSaveable(existingSabaq?.id) {
+        mutableStateOf(existingSabaq?.surahNumber)
+    }
     var surahMenuExpanded by remember { mutableStateOf(false) }
-    var ayahFromText by rememberSaveable { mutableStateOf("") }
-    var ayahToText by rememberSaveable { mutableStateOf("") }
-    var selectedDateEpochDay by rememberSaveable {
-        mutableStateOf(LocalDate.now().toEpochDay())
+    var ayahFromText by rememberSaveable(existingSabaq?.id) {
+        mutableStateOf(existingSabaq?.ayahFrom?.toString().orEmpty())
+    }
+    var ayahToText by rememberSaveable(existingSabaq?.id) {
+        mutableStateOf(existingSabaq?.ayahTo?.toString().orEmpty())
+    }
+    var selectedDateEpochDay by rememberSaveable(existingSabaq?.id) {
+        mutableStateOf(existingSabaq?.sabaqDate ?: LocalDate.now().toEpochDay())
     }
     var showDatePicker by remember { mutableStateOf(false) }
     var validationMessage by remember { mutableStateOf<String?>(null) }
@@ -88,11 +100,15 @@ fun AddSabaqScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "Add Sabaq",
+            text = if (existingSabaq == null) "Add Sabaq" else "Edit Sabaq",
             style = MaterialTheme.typography.headlineSmall
         )
         Text(
-            text = "Select the Surah, ayah range and date for your new lesson.",
+            text = if (existingSabaq == null) {
+                "Select the Surah, ayah range and date for your new lesson."
+            } else {
+                "Update the Surah, ayah range or date for this Sabaq."
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -216,17 +232,28 @@ fun AddSabaqScreen(
 
                 if (validationMessage == null) {
                     focusManager.clearFocus()
-                    viewModel.saveSabaq(
-                        surahNumber = surahNumber!!,
-                        ayahFrom = ayahFrom!!,
-                        ayahTo = ayahTo!!,
-                        sabaqDate = selectedDateEpochDay
-                    )
+                    if (existingSabaq == null) {
+                        viewModel.saveSabaq(
+                            surahNumber = surahNumber!!,
+                            ayahFrom = ayahFrom!!,
+                            ayahTo = ayahTo!!,
+                            sabaqDate = selectedDateEpochDay
+                        )
+                    } else {
+                        viewModel.updateSabaq(
+                            existingSabaq.copy(
+                                surahNumber = surahNumber!!,
+                                ayahFrom = ayahFrom!!,
+                                ayahTo = ayahTo!!,
+                                sabaqDate = selectedDateEpochDay
+                            )
+                        )
+                    }
                 }
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Save Sabaq")
+            Text(if (existingSabaq == null) "Save Sabaq" else "Update Sabaq")
         }
     }
 
