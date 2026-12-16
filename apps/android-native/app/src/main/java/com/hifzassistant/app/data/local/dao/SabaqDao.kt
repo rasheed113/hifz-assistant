@@ -48,6 +48,24 @@ interface SabaqDao {
     @Query("SELECT * FROM sabaq ORDER BY sabaqDate DESC, createdAt DESC")
     fun getAllSabaq(): Flow<List<SabaqEntity>>
 
+    @Query(
+        """
+        SELECT
+            sabaq.*,
+            CASE
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM sabqi_revisions
+                    WHERE sabqi_revisions.sabaqId = sabaq.id
+                ) THEN 'Revised'
+                ELSE 'Pending'
+            END AS revisionStatus
+        FROM sabaq
+        ORDER BY sabaq.sabaqDate DESC, sabaq.createdAt DESC
+        """
+    )
+    fun getAllSabaqWithRevisionStatus(): Flow<List<SabaqWithRevisionStatus>>
+
     @Query("SELECT * FROM sabaq WHERE id = :id LIMIT 1")
     suspend fun getSabaqById(id: Long): SabaqEntity?
 

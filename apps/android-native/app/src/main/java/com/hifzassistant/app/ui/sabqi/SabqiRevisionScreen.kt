@@ -44,7 +44,7 @@ fun SabqiRevisionScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val processingSabaqIds by viewModel.processingSabaqIds.collectAsState()
-    val actionError by viewModel.actionError.collectAsState()
+    val actionError by viewModel.actionError.collectAsState()\n    val historyState by viewModel.historyState.collectAsState()\n    var selectedPortion by rememberSaveable { mutableStateOf<Long?>(null) }
     var surahSearch by rememberSaveable { mutableStateOf("") }
 
     BackHandler(onBack = onBack)
@@ -168,29 +168,80 @@ fun SabqiRevisionScreen(
                 }
 
                 is SabqiRevisionUiState.Success -> {
-                    if (filteredPortions.isEmpty()) {
-                        EmptyRevisionState(
-                            message = if (surahSearch.isBlank()) {
-                                "No Sabaq found in the last 7 days."
-                            } else {
-                                "No Surah matches your search."
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        if (filteredPortions.isEmpty()) {
+                            item {
+                                EmptyRevisionState(
+                                    message = if (surahSearch.isBlank()) {
+                                        "No Sabaq found in the last 7 days."
+                                    } else {
+                                        "No Surah matches your search."
+                                    }
+                                )
                             }
-                        )
-                    } else {
-                        LazyColumn(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
+                        } else {
                             items(
                                 items = filteredPortions,
-                                key = { it.sabaq.id }
+                                key = { "active-${it.sabaq.id}" }
                             ) { portion ->
                                 RevisionListItem(
                                     portion = portion,
                                     isSaving = portion.sabaq.id in processingSabaqIds,
-                                    onMarkRevised = { viewModel.markRevised(portion.sabaq.id) }
+                                    onMarkRevised = { viewModel.markRevised(portion.sabaq.id) },
+                                    onOpenHistory = {
+                                        selectedPortion = portion.sabaq.id
+                                        viewModel.loadHistory(portion.sabaq.id)
+                                    }
+                                )
+                            }
+                        }
+
+                        item {
+                            Text(
+                                text = "Purani Sabqi History",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(top = 10.dp)
+                            )
+                            Text(
+                                text = "Sabaq older than the last 7 days",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        val filteredArchived = archivedPortions.filter { portion ->
+                            val name = SurahNames.find(portion.sabaq.surahNumber)?.name
+                                ?: "Surah ${portion.sabaq.surahNumber}"
+                            name.contains(surahSearch.trim(), ignoreCase = true) ||
+                                portion.sabaq.surahNumber.toString() == surahSearch.trim()
+                        }
+                        if (filteredArchived.isEmpty()) {
+                            item {
+                                EmptyRevisionState(
+                                    message = if (archivedPortions.isEmpty()) {
+                                        "No older Sabaq history yet."
+                                    } else {
+                                        "No older Sabaq matches your search."
+                                    }
+                                )
+                            }
+                        } else {
+                            items(
+                                items = filteredArchived,
+                                key = { "archived-${it.sabaq.id}" }
+                            ) { portion ->
+                                ArchivedSabaqListItem(
+                                    portion = portion,
+                                    onOpenHistory = {
+                                        selectedPortion = portion.sabaq.id
+                                        viewModel.loadHistory(portion.sabaq.id)
+                                    }
                                 )
                             }
                         }
@@ -232,7 +283,8 @@ private fun SummaryCard(
 private fun RevisionListItem(
     portion: SabaqWithRevisionStatus,
     isSaving: Boolean,
-    onMarkRevised: () -> Unit
+    onMarkRevised: () -> Unit,
+    onOpenHistory: () -> Unit
 ) {
     val sabaq = portion.sabaq
     val surahName = SurahNames.find(sabaq.surahNumber)?.name
@@ -298,6 +350,9 @@ private fun RevisionListItem(
                 text = "Ayat ${sabaq.ayahFrom} - ${sabaq.ayahTo}",
                 style = MaterialTheme.typography.bodyMedium
             )
+            TextButton(onClick = onOpenHistory) {
+                Text("View Revision History")
+            }
             TextButton(
                 onClick = onMarkRevised,
                 enabled = !isSaving

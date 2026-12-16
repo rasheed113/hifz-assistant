@@ -19,9 +19,17 @@ sealed interface SabqiRevisionUiState {
     data object Loading : SabqiRevisionUiState
     data object Empty : SabqiRevisionUiState
     data class Success(
-        val portions: List<SabaqWithRevisionStatus>
+        val portions: List<SabaqWithRevisionStatus>,
+        val archivedPortions: List<SabaqWithRevisionStatus>
     ) : SabqiRevisionUiState
     data class Error(val message: String) : SabqiRevisionUiState
+}
+
+sealed interface SabqiHistoryUiState {
+    data object Loading : SabqiHistoryUiState
+    data object Empty : SabqiHistoryUiState
+    data class Success(val revisions: List<SabqiRevisionEntity>) : SabqiHistoryUiState
+    data class Error(val message: String) : SabqiHistoryUiState
 }
 
 @HiltViewModel
@@ -34,6 +42,10 @@ class SabqiRevisionViewModel @Inject constructor(
         MutableStateFlow<SabqiRevisionUiState>(SabqiRevisionUiState.Loading)
     val uiState: StateFlow<SabqiRevisionUiState> = _uiState.asStateFlow()
 
+    private val _historyState =
+        MutableStateFlow<SabqiHistoryUiState>(SabqiHistoryUiState.Loading)
+    val historyState: StateFlow<SabqiHistoryUiState> = _historyState.asStateFlow()
+
     private val _processingSabaqIds = MutableStateFlow<Set<Long>>(emptySet())
     val processingSabaqIds: StateFlow<Set<Long>> = _processingSabaqIds.asStateFlow()
 
@@ -42,19 +54,45 @@ class SabqiRevisionViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            sabaqDao.getSabaqForLast7DaysWithRevisionStatus()
+            sabaqDao.getAllSabaqWithRevisionStatus()
                 .catch { error ->
                     _uiState.value = SabqiRevisionUiState.Error(
                         error.message ?: "Unable to load the revision list."
                     )
                 }
-                .collect { portions ->
-                    _uiState.value = if (portions.isEmpty()) {
+                .collect { allPortions ->
+                    val firstActiveDay = LocalDate.now().minusDays(6).toEpochDay()
+                    val today = LocalDate.now().toEpochDay()
+                    val active = allPortions.filter {
+                        it.sabaq.sabaqDate in firstActiveDay..today
+                    }
+                    val archived = allPortions.filter {
+                        it.sabaq.sabaqDate < firstActiveDay
+                    }
+                    _uiState.value = if (active.isEmpty() && archived.isEmpty()) {
                         SabqiRevisionUiState.Empty
                     } else {
-                        SabqiRevisionUiState.Success(portions)
+                        SabqiRevisionUiState.Success(active, archived)
                     }
                 }
+        }
+    }
+
+    fun loadHistory(sabaqId: Long) {
+        viewModelScope.launch {
+            _historyState.value = SabqiHistoryUiState.Loading
+            try {
+                val revisions = sabqiDao.getRevisionsForSabaq(sabaqId)
+                _historyState.value = if (revisions.isEmpty()) {
+                    SabqiHistoryUiState.Empty
+                } else {
+                    SabqiHistoryUiState.Success(revisions)
+                }
+            } catch (error: Exception) {
+                _historyState.value = SabqiHistoryUiState.Error(
+                    error.message ?: "Unable to load this Sabaq's revision history."
+                )
+            }
         }
     }
 
