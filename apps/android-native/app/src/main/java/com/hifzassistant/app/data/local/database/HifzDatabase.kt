@@ -4,10 +4,11 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.hifzassistant.app.data.local.dao.SabaqDao
 import com.hifzassistant.app.data.local.entity.SabaqEntity
+import com.hifzassistant.app.data.local.entity.SabqiRevisionEntity
 
 @Database(
-    entities = [SabaqEntity::class],
-    version = 1,
+    entities = [SabaqEntity::class, SabqiRevisionEntity::class],
+    version = 2,
     exportSchema = false
 )
 abstract class HifzDatabase : RoomDatabase() {
