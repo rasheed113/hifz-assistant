@@ -3,6 +3,7 @@ package com.hifzassistant.app.di
 import android.content.Context
 import androidx.room.Room
 import com.hifzassistant.app.data.local.dao.SabaqDao
+import com.hifzassistant.app.data.local.dao.SabqiDao
 import com.hifzassistant.app.data.local.database.DatabaseMigrations
 import com.hifzassistant.app.data.local.database.HifzDatabase
 import dagger.Module
@@ -32,4 +33,8 @@ object DatabaseModule {
     @Provides
     fun provideSabaqDao(database: HifzDatabase): SabaqDao =
         database.sabaqDao()
+
+    @Provides
+    fun provideSabqiDao(database: HifzDatabase): SabqiDao =
+        database.sabqiDao()
 }
