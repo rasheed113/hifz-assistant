@@ -149,6 +149,7 @@ class SabaqViewModel @Inject constructor(
                     publishError("Sabaq record was not found.")
                 } else {
                     publishCurrentRecords("Sabaq updated successfully.")
+                    _saveEvents.emit(Unit)
                 }
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
