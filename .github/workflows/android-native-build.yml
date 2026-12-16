@@ -57,6 +57,10 @@ jobs:
   migration-safety-test:
     name: Android Room Migration Safety Test
     runs-on: ubuntu-latest
+    # GitHub-hosted Linux runners may not expose KVM. Explicitly allow
+    # the Android emulator to use QEMU's TCG software CPU emulation.
+    env:
+      ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - name: Checkout native Android branch
         uses: actions/checkout@v4
