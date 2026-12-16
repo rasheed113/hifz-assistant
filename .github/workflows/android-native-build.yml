@@ -6,6 +6,7 @@ on:
       - feat/android-kotlin-compose
     paths:
       - ".github/workflows/android-native-build.yml"
+      - "apps/android-native/gradle/wrapper/gradle-wrapper.properties"
   workflow_dispatch:
 
 permissions:
