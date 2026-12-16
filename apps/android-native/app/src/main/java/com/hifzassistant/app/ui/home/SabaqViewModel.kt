@@ -11,6 +11,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
@@ -36,6 +38,8 @@ class SabaqViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<SabaqUiState>(SabaqUiState.Loading)
+    private val _saveEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val saveEvents = _saveEvents.asSharedFlow()
     val uiState: StateFlow<SabaqUiState> = _uiState.asStateFlow()
 
     private var observeJob: Job? = null
@@ -116,6 +120,7 @@ class SabaqViewModel @Inject constructor(
                     )
                 )
                 publishCurrentRecords("Sabaq saved successfully.")
+                _saveEvents.emit(Unit)
             } catch (error: Exception) {
                 if (error is CancellationException) throw error
                 publishError(error.message ?: "Unable to save Sabaq.")
