@@ -2,31 +2,31 @@ package com.hifzassistant.app.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.hifzassistant.app.data.local.entity.SabaqEntity
+import com.hifzassistant.app.domain.model.Sabaq
 import com.hifzassistant.app.domain.model.SurahAyahCounts
 import com.hifzassistant.app.domain.repository.SabaqRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 
 sealed interface SabaqUiState {
     data object Loading : SabaqUiState
     data object Empty : SabaqUiState
     data class Success(
-        val sabaqList: List<SabaqEntity>,
+        val sabaqList: List<Sabaq>,
         val message: String? = null
     ) : SabaqUiState
     data class Error(
         val message: String,
-        val sabaqList: List<SabaqEntity> = emptyList()
+        val sabaqList: List<Sabaq> = emptyList()
     ) : SabaqUiState
 }
 
@@ -106,7 +106,7 @@ class SabaqViewModel @Inject constructor(
             try {
                 val now = System.currentTimeMillis()
                 repository.saveSabaq(
-                    SabaqEntity(
+                    Sabaq(
                         surahNumber = surahNumber,
                         ayahFrom = ayahFrom,
                         ayahTo = ayahTo,
@@ -123,7 +123,7 @@ class SabaqViewModel @Inject constructor(
         }
     }
 
-    fun updateSabaq(sabaq: SabaqEntity) {
+    fun updateSabaq(sabaq: Sabaq) {
         val validationError = validateSabaq(
             sabaq.surahNumber,
             sabaq.ayahFrom,
@@ -178,7 +178,7 @@ class SabaqViewModel @Inject constructor(
         }
     }
 
-    private fun currentSabaqList(): List<SabaqEntity> =
+    private fun currentSabaqList(): List<Sabaq> =
         when (val state = _uiState.value) {
             is SabaqUiState.Success -> state.sabaqList
             is SabaqUiState.Error -> state.sabaqList

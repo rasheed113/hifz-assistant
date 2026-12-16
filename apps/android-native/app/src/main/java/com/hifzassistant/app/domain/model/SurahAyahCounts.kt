@@ -14,9 +14,14 @@ object SurahAyahCounts {
         14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28,
         20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25,
         22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19,
-        5, 8, 8, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5,
-        4, 5, 6
+        5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3,
+        5, 4, 5, 6
     )
+
+    init {
+        check(counts.size == 114) { "Quran metadata must contain exactly 114 Surahs." }
+        check(counts.sum() == 6236) { "Quran metadata must contain exactly 6,236 ayahs." }
+    }
 
     fun ayahCountFor(surahNumber: Int): Int? =
         counts.getOrNull(surahNumber - 1)
