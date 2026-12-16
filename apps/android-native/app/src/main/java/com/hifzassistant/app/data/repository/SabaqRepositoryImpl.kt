@@ -13,13 +13,13 @@ class SabaqRepositoryImpl @Inject constructor(
 ) : SabaqRepository {
 
     override fun observeAllSabaq(): Flow<List<Sabaq>> =
-        sabaqDao.getAllSabaq().map { records -> records.map(SabaqEntity::toDomain) }
+        sabaqDao.getAllSabaq().map { records -> records.map { it.toDomain() } }
 
     override suspend fun getSabaqById(id: Long): Sabaq? =
         sabaqDao.getSabaqById(id)?.toDomain()
 
     override suspend fun getSabaqForDate(date: Long): List<Sabaq> =
-        sabaqDao.getSabaqForDate(date).map(SabaqEntity::toDomain)
+        sabaqDao.getSabaqForDate(date).map { it.toDomain() }
 
     override suspend fun saveSabaq(sabaq: Sabaq): Long =
         sabaqDao.insertSabaq(sabaq.toEntity())
