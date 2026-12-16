@@ -49,8 +49,28 @@ fun SabqiRevisionScreen(
 
     BackHandler(onBack = onBack)
 
+    if (selectedPortion != null) {
+        val selected = (uiState as? SabqiRevisionUiState.Success)
+            ?.let { state ->
+                (state.portions + state.archivedPortions)
+                    .firstOrNull { it.sabaq.id == selectedPortion }
+            }
+        if (selected != null) {
+            SabqiHistoryScreen(
+                portion = selected,
+                historyState = historyState,
+                onBack = { selectedPortion = null }
+            )
+            return
+        }
+    }
+
     val portions = when (val state = uiState) {
         is SabqiRevisionUiState.Success -> state.portions
+        else -> emptyList()
+    }
+    val archivedPortions = when (val state = uiState) {
+        is SabqiRevisionUiState.Success -> state.archivedPortions
         else -> emptyList()
     }
     val filteredPortions = portions.filter { portion ->

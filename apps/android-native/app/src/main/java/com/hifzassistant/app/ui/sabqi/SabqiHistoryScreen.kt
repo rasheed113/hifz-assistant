@@ -197,7 +197,8 @@ private fun formatDate(epochDay: Long): String =
         DateTimeFormatter.ofPattern("EEEE, dd MMM yyyy", Locale.ENGLISH)
     )
 
-private fun ArchivedSabaqListItem(
+@Composable
+fun ArchivedSabaqListItem(
     portion: SabaqWithRevisionStatus,
     onOpenHistory: () -> Unit
 ) {
