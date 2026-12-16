@@ -6,11 +6,11 @@ on:
       - feat/android-kotlin-compose
     paths:
       - ".github/workflows/android-native-build.yml"
-      - "apps/android-native/gradle/wrapper/gradle-wrapper.properties"
+      - "apps/android-native/**"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: android-native-build-${{ github.ref }}
@@ -23,9 +23,6 @@ jobs:
     steps:
       - name: Checkout native Android branch
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
-          fetch-depth: 0
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
@@ -42,25 +39,6 @@ jobs:
           yes | "$SDKMANAGER" --licenses
           set -o pipefail
           "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-
-      - name: Set up Gradle 8.13
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.13"
-
-      - name: Generate official Gradle Wrapper
-        working-directory: apps/android-native
-        run: gradle wrapper --gradle-version 8.13 --distribution-type bin
-
-      - name: Commit Gradle Wrapper
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apps/android-native/gradlew apps/android-native/gradlew.bat apps/android-native/gradle/wrapper/gradle-wrapper.jar apps/android-native/gradle/wrapper/gradle-wrapper.properties
-          if ! git diff --cached --quiet; then
-            git commit -m "build(android): add Gradle wrapper"
-            git push origin "${GITHUB_REF_NAME}"
-          fi
 
       - name: Assemble debug APK
         working-directory: apps/android-native
