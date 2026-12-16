@@ -10,6 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import com.hifzassistant.app.domain.model.Sabaq
 import com.hifzassistant.app.ui.home.AddSabaqScreen
 import com.hifzassistant.app.ui.home.HomeScreen
 import dagger.hilt.android.AndroidEntryPoint
@@ -26,13 +29,27 @@ class MainActivity : ComponentActivity() {
                     var showingAddSabaq by rememberSaveable {
                         mutableStateOf(false)
                     }
+                    var editingSabaq by remember {
+                        mutableStateOf<Sabaq?>(null)
+                    }
                     if (showingAddSabaq) {
                         AddSabaqScreen(
-                            onBack = { showingAddSabaq = false }
+                            onBack = {
+                                showingAddSabaq = false
+                                editingSabaq = null
+                            },
+                            existingSabaq = editingSabaq
                         )
                     } else {
                         HomeScreen(
-                            onAddSabaq = { showingAddSabaq = true }
+                            onAddSabaq = {
+                                editingSabaq = null
+                                showingAddSabaq = true
+                            },
+                            onEditSabaq = { sabaq ->
+                                editingSabaq = sabaq
+                                showingAddSabaq = true
+                            }
                         )
                     }
                 }
