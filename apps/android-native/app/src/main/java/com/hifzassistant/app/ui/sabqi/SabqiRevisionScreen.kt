@@ -290,7 +290,7 @@ private fun EmptyRevisionState(message: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .weight(1f),
+            .height(160.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
