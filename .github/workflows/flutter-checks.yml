@@ -5,9 +5,15 @@ on:
     branches:
       - main
       - "feat/**"
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/flutter-checks.yml"
   pull_request:
     branches:
       - main
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/flutter-checks.yml"
 
 permissions:
   contents: read
@@ -26,7 +32,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: "3.47.9"
           cache: true
 
       - name: Generate Android platform wrapper
