@@ -51,3 +51,27 @@ jobs:
           path: apps/android-native/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+
+  migration-safety-test:
+    name: Android Room Migration Safety Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout native Android branch
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Run v1 to v2 migration test on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          working-directory: apps/android-native
+          script: ./gradlew --no-daemon :app:connectedDebugAndroidTest
