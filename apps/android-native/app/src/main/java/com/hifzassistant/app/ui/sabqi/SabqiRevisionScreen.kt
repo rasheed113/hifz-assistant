@@ -43,6 +43,8 @@ fun SabqiRevisionScreen(
     viewModel: SabqiRevisionViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val processingSabaqIds by viewModel.processingSabaqIds.collectAsState()
+    val actionError by viewModel.actionError.collectAsState()
     var surahSearch by rememberSaveable { mutableStateOf("") }
 
     BackHandler(onBack = onBack)
@@ -122,6 +124,14 @@ fun SabqiRevisionScreen(
                 placeholder = { Text("Enter Surah name or number") }
             )
 
+            actionError?.let { message ->
+                Text(
+                    text = message,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+
             Text(
                 text = "Revision List",
                 style = MaterialTheme.typography.titleMedium,
@@ -177,7 +187,11 @@ fun SabqiRevisionScreen(
                                 items = filteredPortions,
                                 key = { it.sabaq.id }
                             ) { portion ->
-                                RevisionListItem(portion)
+                                RevisionListItem(
+                                    portion = portion,
+                                    isSaving = portion.sabaq.id in processingSabaqIds,
+                                    onMarkRevised = { viewModel.markRevised(portion.sabaq.id) }
+                                )
                             }
                         }
                     }
@@ -215,7 +229,11 @@ private fun SummaryCard(
 }
 
 @Composable
-private fun RevisionListItem(portion: SabaqWithRevisionStatus) {
+private fun RevisionListItem(
+    portion: SabaqWithRevisionStatus,
+    isSaving: Boolean,
+    onMarkRevised: () -> Unit
+) {
     val sabaq = portion.sabaq
     val surahName = SurahNames.find(sabaq.surahNumber)?.name
         ?: "Surah ${sabaq.surahNumber}"
@@ -280,6 +298,16 @@ private fun RevisionListItem(portion: SabaqWithRevisionStatus) {
                 text = "Ayat ${sabaq.ayahFrom} - ${sabaq.ayahTo}",
                 style = MaterialTheme.typography.bodyMedium
             )
+            TextButton(
+                onClick = onMarkRevised,
+                enabled = !isSaving
+            ) {
+                if (isSaving) {
+                    CircularProgressIndicator()
+                } else {
+                    Text(if (isRevised) "Revise Again" else "Mark Revised")
+                }
+            }
         }
     }
 }
